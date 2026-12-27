@@ -1,0 +1,48 @@
+#!/bin/sh
+# Tries the finished file alone in an empty folder, with cells of its own.
+# usage: tests/together.sh CELLSH
+set -eu
+[ $# -eq 1 ] || { sed -n 's/^# usage/usage/p' "$0" >&2; exit 2; }
+
+folder=$(mktemp -d)
+cp "$1" "$folder/cellsh"
+export XDG_DATA_HOME="$folder/data" XDG_CONFIG_HOME="$folder/config" XDG_RUNTIME_DIR="$folder"
+cellsh() { "$folder/cellsh" "$@" < /dev/null; }
+end() {
+    cellsh stop work > "$folder/log" 2>&1 || true
+    rm -rf "$folder"
+}
+trap end EXIT
+
+# shows WHAT COMMAND...: the command says that.
+shows() {
+    what=$1
+    shift
+    said=$("$@" 2>&1) || true
+    case $said in
+        *"$what"*) echo "ok  $*" ;;
+        *) printf 'failed: %s\nIt should say: %s\nIt said: %s\n' "$*" "$what" "$said"; exit 1 ;;
+    esac
+}
+
+shows "Made the cell work" cellsh new work
+for program in ls cell systemctl $PROGRAMS; do
+    shows "/bin/$program" cellsh work -c "ls /bin/$program"
+done
+for program in $PROGRAMS; do
+    case $program in
+        nucleus) shows "usage: nucleus" cellsh work -c "nucleus help" ;;
+        kubectl)
+            shows "Client Version" cellsh work -c "kubectl version --client"
+            shows "do not fit here yet" cellsh rules add work kubectl
+            printf 'site cluster http://127.0.0.1:1\n  local\n' > "$XDG_DATA_HOME/cellsh/cells/work/rules/common.rules"
+            shows "count from now on" cellsh rules apply work
+            shows "The rules are in" cellsh rules add work kubectl --yes
+            ;;
+    esac
+done
+shows "" cellsh work -c "mkdir -p /etc/systemd/system; printf '[Service]\nExecStart=sleep infinity\n' > /etc/systemd/system/a.service"
+shows "it runs" cellsh work -c "systemctl start a; systemctl is-active a && echo it runs"
+shows "The services are off" cellsh stop work
+shows "has the programs of" cellsh upgrade work
+echo "All programs work together."

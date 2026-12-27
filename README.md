@@ -1,0 +1,90 @@
+# dists
+
+Everything of [cellsh](https://github.com/styrops/cellsh) in one file: the shell and its cells, with these programs
+in each cell from the beginning.
+
+| Program | What it is |
+|---|---|
+| the [programs of cellsh](https://github.com/styrops/cellsh/blob/main/docs/REFERENCE.md#what-works) | `ls`, `grep`, `rg`, `vim`, `wget`, `systemctl`, `cell` and others |
+| [`nucleus`](https://github.com/styrops/nucleus) | an agent that works in the cell |
+| [`kubectl`](https://github.com/styrops/kubectl) | looks at a Kubernetes cluster, and changes nothing |
+
+Being there gives a program no rights. nucleus reaches no model and kubectl no cluster until you write a rule
+for it.
+
+## Install
+
+You need Linux, Rust 1.98 or later from [rustup.rs](https://rustup.rs), `git`, `curl`, `make`, `patch` and a C
+compiler. The first build takes some minutes, and 2.5 GB of disk.
+
+    rustup target add wasm32-wasip1
+    git clone --recurse-submodules https://github.com/styrops/dists
+    cd dists
+    make install
+
+This puts one file in `~/.local/bin`, which has to be on your path. `make install PREFIX=/usr/local` takes another
+place. The folder is not needed afterwards.
+
+    cellsh new work
+    cellsh work
+
+To let [services](https://github.com/styrops/cellsh/blob/main/docs/SERVICES.md),
+[schedules](https://github.com/styrops/cellsh/blob/main/docs/SCHEDULES.md) and
+[networks](https://github.com/styrops/cellsh/blob/main/docs/NETWORKS.md) start with the computer, run this once:
+
+    make start
+    loginctl enable-linger
+
+## An agent
+
+    cellsh work -c nucleus
+
+The first time it writes an example of its settings and says what to do. `nucleus rules` in the cell prints the
+rules that let it reach the model. See [nucleus](https://github.com/styrops/nucleus#start).
+
+## A cluster
+
+1. Give your login to cellsh. It never comes into a cell. See [kubectl](https://github.com/styrops/kubectl#start).
+2. Say in `common.rules` of the cell which cluster it is, with `site cluster` and `login cluster`, and run
+   `cellsh rules apply work`.
+3. Look at the rules that come with kubectl, and accept them:
+
+       cellsh rules add work kubectl
+
+4. Write the address of the cluster in `/.kube/config` in the cell.
+
+## Update
+
+    git pull
+    git submodule update
+    make install
+    cellsh upgrade work
+
+The last line gives a cell the new programs. Do it for each. Sessions and services that run go on with the old
+ones until they end.
+
+A cell where nucleus or kubectl was installed as a package has to lose that first. cellsh says so, and which
+commands to use. Your files, rules and the memory of nucleus stay.
+
+## Smaller ones
+
+    make install PROGRAMS=              # only cellsh
+    make install PROGRAMS=nucleus       # without kubectl
+
+## For those who work on it
+
+The folders `cellsh`, `nucleus` and `kubectl` are git submodules, so each version of this repository means exact
+versions of those. `VERSION` is the version of all together.
+
+    make versions     # which ones they are
+    make update       # take the newest of each
+    make test         # try each by itself, and then all together
+
+If `make test` went well, commit the new versions here. The programs are in a signed bank inside of the file. The
+build signs it with your key in `~/.config/cellsh/key`, and makes one if there is none. `KEY=FILE` takes another.
+
+To add a program, make its repository a submodule. It needs `make build`, which makes
+`target/wasm32-wasip1/release/NAME.wasm`, and can have `package/NAME.rules`. Then add its name to `PROGRAMS` in the
+`Makefile`.
+
+MIT license.
