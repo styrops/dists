@@ -1,0 +1,7 @@
+accept PUT regulator /power
+  at most 60 per minute
+  body
+    percent number 0 to 60
+  reply
+    ok yes
+  run /power.py

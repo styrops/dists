@@ -1,0 +1,41 @@
+# An agent that develops a regulator, tries it and leaves it running:
+#
+#   you -> regulator -> hall (the temperature), pump (the power)
+#
+# The agent writes a Python script and tests it against a simulation. When it
+# starts the script as a service, the script goes on without the agent.
+#
+# The scripts `hall` and `pump` stand for the machines. The pump has limits of
+# its own, so it does not have to trust the regulator.
+#
+# Say in regulator/nucleus.toml and regulator/common.rules where your model is.
+
+network: pid
+
+cells:
+  regulator:
+    purpose: Keeps the hall at the right temperature
+    prompt: |
+      You develop and run the regulator that heats the hall. Test what you write against a simulation before you let it
+      set the pump, and look afterwards how the real hall behaves.
+    files:
+      nucleus.toml: /etc/nucleus.toml
+      hall.md: /memory/index.md
+    rules: [common.rules, nucleus.rules, python.rules]
+
+  pump:
+    purpose: Runs the heat pump. It gives /status and takes a new /power
+    files:
+      pump.py: /pump.py
+      power.py: /power.py
+      pump.service: /etc/systemd/system/pump.service
+    rules: [common.rules, python.rules]
+    services: [pump]
+
+  hall:
+    purpose: Measures the temperature in the hall. It gives /temperature
+    files:
+      hall.py: /hall.py
+      hall.service: /etc/systemd/system/hall.service
+    rules: [python.rules]
+    services: [hall]

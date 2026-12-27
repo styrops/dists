@@ -1,0 +1,16 @@
+# These are for all Python scripts in the cell, also those of the agent.
+allow GET cell://hall/temperature
+  reply
+    celsius number
+
+allow GET cell://pump/status
+  reply
+    percent number
+
+# The pump checks this again.
+allow PUT cell://pump/power
+  at most 60 per minute
+  body
+    percent number 0 to 60
+  reply
+    ok yes

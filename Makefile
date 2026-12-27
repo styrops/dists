@@ -3,8 +3,9 @@
 VERSION := $(shell cat VERSION)
 
 # What comes with cellsh besides its own programs. Each is a folder here that
-# makes one WebAssembly file, and may suggest rules in `package`.
-PROGRAMS ?= nucleus kubectl
+# makes one WebAssembly file. In `package` it may suggest rules, and have scripts
+# that are programs too, such as python3.
+PROGRAMS ?= nucleus kubectl python
 
 PREFIX ?= $(HOME)/.local
 CONFIG = $(or $(XDG_CONFIG_HOME),$(HOME)/.config)
@@ -25,7 +26,10 @@ build: | cellsh/Makefile
 	cp cellsh/bin/programs/*.wasm $(STAGE)/programs
 	for name in $(PROGRAMS); do \
 	    cp $$name/target/wasm32-wasip1/release/$$name.wasm $(STAGE)/programs || exit 1; \
-	    if [ -e $$name/package/$$name.rules ]; then cp $$name/package/$$name.rules $(STAGE)/programs; fi; \
+	    for file in $$name/package/*.rules $$name/package/*.sh; do \
+	        case $$file in */build.sh) continue;; esac; \
+	        if [ -e $$file ]; then cp $$file $(STAGE)/programs; fi; \
+	    done; \
 	done
 	cellsh/root/build.sh $(STAGE)/cellsh "$(KEY)" "$(VERSION)" $(ROOT) > build/log || { cat build/log; exit 1; }
 	CELLSH_ROOT="$(CURDIR)/$(ROOT)" cargo build --release --manifest-path cellsh/cli/Cargo.toml --target-dir build/target

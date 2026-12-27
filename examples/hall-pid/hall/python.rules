@@ -1,0 +1,8 @@
+allow GET cell://pump/status
+  reply
+    percent number
+
+accept GET regulator /temperature
+  reply
+    celsius number
+  valid for 10 seconds

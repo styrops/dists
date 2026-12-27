@@ -1,0 +1,9 @@
+accept GET regulator /status
+  reply
+    percent number
+  valid for 10 seconds
+
+accept GET hall /status
+  reply
+    percent number
+  valid for 10 seconds

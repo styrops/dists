@@ -6,6 +6,7 @@ set -eu
 
 folder=$(mktemp -d)
 cp "$1" "$folder/cellsh"
+cp -r "$(dirname "$0")/../examples/hall-pid" "$folder/pid"
 mkdir -m 700 "$folder/run"
 export XDG_DATA_HOME="$folder/data" XDG_CONFIG_HOME="$folder/config" XDG_RUNTIME_DIR="$folder/run"
 cellsh() { "$folder/cellsh" "$@" < /dev/null; }
@@ -41,6 +42,7 @@ for program in $PROGRAMS; do
             shows "count from now on" cellsh rules apply work
             shows "The rules are in" cellsh rules add work kubectl --yes
             ;;
+        python) shows "[2, 4]" cellsh work -c "echo 'print([2, 4])' | python3" ;;
     esac
 done
 shows "" cellsh work -c "mkdir -p /etc/systemd/system; printf '[Service]\nExecStart=sleep infinity\n' > /etc/systemd/system/a.service"
@@ -62,6 +64,25 @@ case " $PROGRAMS " in
         cd "$folder/team"
         shows "All cells are up" cellsh up -d --yes
         shows "nucleus  active" cellsh ps
+        shows "is down" cellsh down
+        ;;
+esac
+case " $PROGRAMS " in
+    *" nucleus "*" python "*)
+        cd "$folder/pid"
+        shows "All cells are up" cellsh up -d --yes
+        # The pump gives what a script asks for, and the hall is measured.
+        shows "it works" cellsh pid-regulator -c 'python -c "
+import cellsh, time
+for _ in range(60):
+    try:
+        cellsh.put(\"cell://pump/power\", {\"percent\": 30.5})
+        if cellsh.get(\"cell://pump/status\")[\"percent\"] == 30.5 and cellsh.get(\"cell://hall/temperature\"):
+            print(\"it works\")
+            break
+    except cellsh.Refused:
+        pass
+    time.sleep(1)"'
         shows "is down" cellsh down
         ;;
 esac

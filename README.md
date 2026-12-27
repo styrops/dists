@@ -8,9 +8,10 @@ in each cell from the beginning.
 | the [programs of cellsh](https://github.com/styrops/cellsh/blob/main/docs/REFERENCE.md#what-works) | `ls`, `grep`, `rg`, `vim`, `wget`, `systemctl`, `cell` and others |
 | [`nucleus`](https://github.com/styrops/nucleus) | an agent that works in the cell |
 | [`kubectl`](https://github.com/styrops/kubectl) | looks at a Kubernetes cluster, and changes nothing |
+| [`python`](https://github.com/styrops/python) | Python with its standard library, and a module for requests to other cells |
 
-Being there gives a program no rights. nucleus reaches no model and kubectl no cluster until you write a rule
-for it.
+Being there gives a program no rights. nucleus reaches no model, kubectl no cluster and Python nothing outside of
+its cell until you write a rule for it.
 
 ## Install
 
@@ -89,6 +90,33 @@ and in another terminal:
 The first terminal shows how they ask each other, and what each of them does. `cellsh up --verbose` shows all that they
 say and think. What the part of each agent is, you write as its `prompt` in `cells.yaml`.
 
+## An agent that writes a regulator
+
+In `examples/hall-pid`, an agent develops a PID regulator in Python for a heat pump, tests it against a simulation, and
+leaves it running as a service. From then on the script works alone, without the agent and without a model. Write in
+`regulator/nucleus.toml` and `regulator/common.rules` where your model is. Then:
+
+    cd examples/hall-pid
+    cellsh up
+
+and in another terminal:
+
+    cellsh pid-regulator -c 'nucleus "Develop a PID regulator that keeps the hall at 21 degrees. Test and tune it, and then let it run as a service."'
+
+We tried it twice with a local model. It took 7 minutes, and the second time more than 9, since its first regulator made
+the temperature swing and it had to tune again. Look at what it made, and stop it:
+
+    cellsh pid-regulator -c 'systemctl list-units; ls /'
+    cellsh down
+
+**Do not trust the regulator, trust the limits.** An agent can write a bad one, so these are outside of its reach:
+
+- The rules of both cells let through a power from 0 to 60 percent, and nothing else.
+- The pump changes by at most 5 percent in a second.
+- If the pump hears nothing for 30 seconds, it goes to a safe power by itself.
+
+Hall and pump are simulated here. A real machine also needs its own safety functions, which work without cellsh.
+
 ## A cluster
 
 1. Give your login to cellsh. It never comes into a cell. See [kubectl](https://github.com/styrops/kubectl#start).
@@ -116,11 +144,11 @@ commands to use. Your files, rules and the memory of nucleus stay.
 ## Smaller ones
 
     make install PROGRAMS=              # only cellsh
-    make install PROGRAMS=nucleus       # without kubectl
+    make install PROGRAMS=nucleus       # without kubectl and python
 
 ## For those who work on it
 
-The folders `cellsh`, `nucleus` and `kubectl` are git submodules, so each version of this repository means exact
+The folders `cellsh`, `nucleus`, `kubectl` and `python` are git submodules, so each version of this repository means exact
 versions of those. `VERSION` is the version of all together.
 
     make versions     # which ones they are

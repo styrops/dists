@@ -1,0 +1,9 @@
+[Unit]
+Description=The temperature in the hall
+
+[Service]
+ExecStart=/hall.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

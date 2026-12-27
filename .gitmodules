@@ -7,3 +7,6 @@
 [submodule "kubectl"]
 	path = kubectl
 	url = ../kubectl.git
+[submodule "python"]
+	path = python
+	url = ../python.git
