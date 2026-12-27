@@ -1,0 +1,15 @@
+allow GET cell://sensor/temperature
+  reply
+    celsius number
+
+allow GET cell://pump/status
+  reply
+    setpoint number
+
+# The pump checks this again.
+allow PUT cell://pump/setpoint
+  at most 5 per hour
+  body
+    celsius whole number 15 to 23
+  reply
+    ok yes

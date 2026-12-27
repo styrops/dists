@@ -1,0 +1,14 @@
+accept GET climate /status
+  reply
+    setpoint number
+  valid for 1 minute
+
+accept GET energy /status
+  reply
+    setpoint number
+  valid for 1 minute
+
+accept GET sensor /status
+  reply
+    setpoint number
+  valid for 1 minute

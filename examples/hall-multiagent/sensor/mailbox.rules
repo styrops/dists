@@ -1,0 +1,4 @@
+accept GET climate /temperature
+  reply
+    celsius number
+  valid for 1 minute

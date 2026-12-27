@@ -50,6 +50,7 @@ shows "has the programs of" cellsh upgrade work
 case " $PROGRAMS " in
     *" nucleus "*)
         cp -r "$(dirname "$0")/../examples/hall" "$folder/hall"
+        cp -r "$(dirname "$0")/../examples/hall-multiagent" "$folder/team"
         cd "$folder/hall"
         shows "All cells are up" cellsh up -d --yes
         shows "Everything is as it should be" cellsh up -d
@@ -57,6 +58,11 @@ case " $PROGRAMS " in
         shows "true" cellsh hall-agent -c 'for i in {1..20}; do
             case $(wget -qO- cell://sensor/temperature) in *18*) echo true; break;; esac; sleep 1; done'
         shows "hall-pump is down" cellsh down
+        # Its agents need a model to say anything, but all of them can wait for messages.
+        cd "$folder/team"
+        shows "All cells are up" cellsh up -d --yes
+        shows "nucleus  active" cellsh ps
+        shows "is down" cellsh down
         ;;
 esac
 echo "All programs work together."

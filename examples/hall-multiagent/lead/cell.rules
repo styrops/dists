@@ -1,0 +1,7 @@
+allow PUT cell://climate/message
+  body text up to 4000
+  reply text up to 8000
+
+allow PUT cell://energy/message
+  body text up to 4000
+  reply text up to 8000

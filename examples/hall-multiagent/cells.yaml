@@ -1,0 +1,64 @@
+# A hall where three agents work together. Each one has its own job, memory and
+# rights:
+#
+#   you -> lead -> climate -> pump, sensor
+#               -> energy  -> meter, pump
+#
+# Talk to `lead`. It reaches no machine, and can only ask the other two. Only
+# `climate` can set the heat pump, and `energy` can only read.
+#
+# Say in shared/nucleus.toml and shared/common.rules where your model is. All
+# agents use both files.
+
+network: team
+
+cells:
+  lead:
+    purpose: Talks with the person, and divides the work between climate and energy
+    files:
+      ../shared/nucleus.toml: /etc/nucleus.toml
+      lead.md: /memory/index.md
+    rules: [../shared/common.rules, nucleus.rules, cell.rules]
+
+  climate:
+    purpose: Looks after the temperature in the hall. The only one that can set the heat pump
+    files:
+      ../shared/nucleus.toml: /etc/nucleus.toml
+      ../shared/nucleus.service: /etc/systemd/system/nucleus.service
+      climate.md: /memory/index.md
+    rules: [../shared/common.rules, ../shared/nucleus.rules, wget.rules]
+    services: [nucleus]
+
+  energy:
+    purpose: Knows what electricity costs, and when it is cheap. It can change nothing
+    files:
+      ../shared/nucleus.toml: /etc/nucleus.toml
+      ../shared/nucleus.service: /etc/systemd/system/nucleus.service
+      energy.md: /memory/index.md
+    rules: [../shared/common.rules, ../shared/nucleus.rules, wget.rules]
+    services: [nucleus]
+
+  pump:
+    purpose: Runs the heat pump. It gives /status and takes a new /setpoint
+    files:
+      pump.sh: /pump.sh
+      setpoint.sh: /setpoint.sh
+      pump.service: /etc/systemd/system/pump.service
+    rules: [common.rules, mailbox.rules]
+    services: [pump]
+
+  sensor:
+    purpose: Measures the temperature in the hall. It gives /temperature
+    files:
+      sensor.sh: /sensor.sh
+      sensor.service: /etc/systemd/system/sensor.service
+    rules: [mailbox.rules, wget.rules]
+    services: [sensor]
+
+  meter:
+    purpose: Knows the price of electricity. It gives /price
+    files:
+      meter.sh: /meter.sh
+      meter.service: /etc/systemd/system/meter.service
+    rules: [mailbox.rules]
+    services: [meter]

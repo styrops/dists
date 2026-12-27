@@ -66,6 +66,28 @@ Without `-d`, `cellsh up` stays and shows what all of them do, until you press C
 The file can also say where your kubeconfig is, so a cell can look at a cluster without seeing the login. See
 [Many cells from one file](https://github.com/styrops/cellsh/blob/main/docs/UP.md).
 
+## Several agents
+
+In `examples/hall-multiagent`, three agents share the work, each with its own rights and memory:
+
+| Agent     | What it does                             | What its rules let it reach          |
+|-----------|------------------------------------------|--------------------------------------|
+| `lead`    | talks with you, and asks the other two   | only the other two agents            |
+| `climate` | looks after the temperature              | the sensor and the heat pump         |
+| `energy`  | knows what electricity costs             | the price and the pump, only to read |
+
+So whatever the agents say to each other, only `climate` can set the heat pump, and only from 15 to 23 degrees. Write
+in `shared/nucleus.toml` and `shared/common.rules` where your model is. All three use those files. Then:
+
+    cd examples/hall-multiagent
+    cellsh up
+
+and in another terminal:
+
+    cellsh team-lead -c 'nucleus "It is cold in the hall. Make it comfortable, but do not waste money."'
+
+The first terminal shows how they ask each other, and what each of them does.
+
 ## A cluster
 
 1. Give your login to cellsh. It never comes into a cell. See [kubectl](https://github.com/styrops/kubectl#start).

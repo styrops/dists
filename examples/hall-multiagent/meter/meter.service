@@ -1,0 +1,9 @@
+[Unit]
+Description=The price of electricity
+
+[Service]
+ExecStart=/meter.sh
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

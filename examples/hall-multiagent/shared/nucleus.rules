@@ -1,0 +1,9 @@
+allow POST model /v1/chat/completions
+  body anything
+
+# What it does because of a message is limited by the other rules of its cell.
+accept PUT lead /message
+  body text up to 4000
+  reply text up to 8000
+  answer within 10 minutes
+  at most 20 per hour
