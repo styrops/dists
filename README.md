@@ -87,4 +87,9 @@ To add a program, make its repository a submodule. It needs `make build`, which 
 `target/wasm32-wasip1/release/NAME.wasm`, and can have `package/NAME.rules`. Then add its name to `PROGRAMS` in the
 `Makefile`.
 
+## Not built yet
+
+- files to download, so that nobody has to build it
+- a build for ARM, such as for a Raspberry Pi
+
 MIT license.
