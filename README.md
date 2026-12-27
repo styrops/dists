@@ -56,10 +56,12 @@ and a sensor, where scripts stand for the machines. Write in `agent/nucleus.toml
 model is, and then:
 
     cd examples/hall
-    cellsh up
+    cellsh up -d
     cellsh ps
     cellsh hall-agent -c 'nucleus "The hall is too cold. Make it 21 degrees, and tell me when it is."'
     cellsh down
+
+Without `-d`, `cellsh up` stays and shows what all of them do, until you press Ctrl-C.
 
 The file can also say where your kubeconfig is, so a cell can look at a cluster without seeing the login. See
 [Many cells from one file](https://github.com/styrops/cellsh/blob/main/docs/UP.md).

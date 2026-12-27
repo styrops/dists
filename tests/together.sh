@@ -51,8 +51,8 @@ case " $PROGRAMS " in
     *" nucleus "*)
         cp -r "$(dirname "$0")/../examples/hall" "$folder/hall"
         cd "$folder/hall"
-        shows "All cells are up" cellsh up --yes
-        shows "Everything is as it should be" cellsh up
+        shows "All cells are up" cellsh up -d --yes
+        shows "Everything is as it should be" cellsh up -d
         # The hall becomes warmer, so the three cells reach each other.
         shows "true" cellsh hall-agent -c 'for i in {1..20}; do
             case $(wget -qO- cell://sensor/temperature) in *18*) echo true; break;; esac; sleep 1; done'
