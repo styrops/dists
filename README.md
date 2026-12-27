@@ -42,6 +42,13 @@ To let [services](https://github.com/styrops/cellsh/blob/main/docs/SERVICES.md),
 The first time it writes an example of its settings and says what to do. `nucleus rules` in the cell prints the
 rules that let it reach the model. See [nucleus](https://github.com/styrops/nucleus#start).
 
+## Another cell like it
+
+    cellsh new pump --like work
+
+The new cell has the settings of `work`, such as `/etc/nucleus.toml`, and its rules when you say yes to them. It
+has a memory of its own.
+
 ## A cluster
 
 1. Give your login to cellsh. It never comes into a cell. See [kubectl](https://github.com/styrops/kubectl#start).
