@@ -8,7 +8,7 @@
 # The scripts `hall` and `pump` stand for the machines. The pump has limits of
 # its own, so it does not have to trust the regulator.
 #
-# Say in regulator/nucleus.toml and regulator/common.rules where your model is.
+# Say in regulator/agent.toml and regulator/common.rules where your model is.
 
 network: pid
 
@@ -19,9 +19,9 @@ cells:
       You develop and run the regulator that heats the hall. Test what you write against a simulation before you let it
       set the pump, and look afterwards how the real hall behaves.
     files:
-      nucleus.toml: /etc/nucleus.toml
+      agent.toml: /etc/agent.toml
       hall.md: /memory/index.md
-    rules: [common.rules, nucleus.rules, python.rules]
+    rules: [common.rules, agent.rules, python.rules]
 
   pump:
     purpose: Runs the heat pump. It gives /status and takes a new /power

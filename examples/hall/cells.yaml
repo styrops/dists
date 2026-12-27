@@ -7,12 +7,12 @@
 network: hall
 
 cells:
-  agent:
+  keeper:
     purpose: Looks after the hall, and keeps it warm at the lowest cost
     files:
-      nucleus.toml: /etc/nucleus.toml
+      agent.toml: /etc/agent.toml
       hall.md: /memory/index.md
-    rules: [common.rules, nucleus.rules, wget.rules]
+    rules: [common.rules, agent.rules, wget.rules]
 
   pump:
     purpose: Runs the heat pump. It gives /status and takes a new /setpoint

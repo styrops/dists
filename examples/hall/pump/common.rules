@@ -1,4 +1,4 @@
-accept PUT agent /setpoint
+accept PUT keeper /setpoint
   at most 5 per hour
   body
     celsius whole number 15 to 23

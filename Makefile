@@ -5,7 +5,7 @@ VERSION := $(shell cat VERSION)
 # What comes with cellsh besides its own programs. Each is a folder here that
 # makes one WebAssembly file. In `package` it may suggest rules, and have scripts
 # that are programs too, such as python3.
-PROGRAMS ?= nucleus kubectl python
+PROGRAMS ?= agent kubectl python
 
 PREFIX ?= $(HOME)/.local
 CONFIG = $(or $(XDG_CONFIG_HOME),$(HOME)/.config)

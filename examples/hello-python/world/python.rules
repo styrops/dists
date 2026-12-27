@@ -1,0 +1,5 @@
+accept GET asker /greeting
+  reply
+    text text up to 100
+    times whole number at least 1
+  valid for 10 seconds

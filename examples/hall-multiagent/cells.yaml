@@ -10,7 +10,7 @@
 # `prompt` tells each of them what its part is. The files climate.md and energy.md
 # are the start of what they remember.
 #
-# Say in shared/nucleus.toml and shared/common.rules where your model is. All
+# Say in shared/agent.toml and shared/common.rules where your model is. All
 # agents use both files.
 
 network: team
@@ -29,8 +29,8 @@ cells:
 
       At the end, tell the person what was done, and which agent said what.
     files:
-      ../shared/nucleus.toml: /etc/nucleus.toml
-    rules: [../shared/common.rules, nucleus.rules, cell.rules]
+      ../shared/agent.toml: /etc/agent.toml
+    rules: [../shared/common.rules, agent.rules, cell.rules]
 
   climate:
     purpose: Looks after the temperature in the hall. The only one that can set the heat pump
@@ -38,11 +38,11 @@ cells:
       You look after the temperature in the hall. People work there from 6 to 18 and want 20 degrees or more then. If
       somebody asks for something else, say so, and do what they ask if it is within the limits.
     files:
-      ../shared/nucleus.toml: /etc/nucleus.toml
-      ../shared/nucleus.service: /etc/systemd/system/nucleus.service
+      ../shared/agent.toml: /etc/agent.toml
+      ../shared/agent.service: /etc/systemd/system/agent.service
       climate.md: /memory/index.md
-    rules: [../shared/common.rules, ../shared/nucleus.rules, wget.rules]
-    services: [nucleus]
+    rules: [../shared/common.rules, ../shared/agent.rules, wget.rules]
+    services: [agent]
 
   energy:
     purpose: Knows what electricity costs, and when it is cheap. It can change nothing
@@ -51,11 +51,11 @@ cells:
       advise. One degree less saves about 5 percent of what heating costs. Answer with numbers, and say if it is a good
       time to heat.
     files:
-      ../shared/nucleus.toml: /etc/nucleus.toml
-      ../shared/nucleus.service: /etc/systemd/system/nucleus.service
+      ../shared/agent.toml: /etc/agent.toml
+      ../shared/agent.service: /etc/systemd/system/agent.service
       energy.md: /memory/index.md
-    rules: [../shared/common.rules, ../shared/nucleus.rules, wget.rules]
-    services: [nucleus]
+    rules: [../shared/common.rules, ../shared/agent.rules, wget.rules]
+    services: [agent]
 
   pump:
     purpose: Runs the heat pump. It gives /status and takes a new /setpoint

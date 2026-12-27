@@ -2,7 +2,7 @@
 Description=The agent, which answers other cells
 
 [Service]
-ExecStart=nucleus serve
+ExecStart=agent serve
 Restart=on-failure
 RestartSec=10
 

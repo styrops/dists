@@ -1,0 +1,25 @@
+# Hello world with kubectl: a cell that can look at a Kubernetes cluster, and
+# change nothing.
+#
+# Say in viewer/config and viewer/common.rules which cluster it is.
+#
+# There is an agent in the cell too. It needs a model: say in viewer/agent.toml
+# and viewer/common.rules where yours is. kubectl works without it.
+
+network: k8s
+
+# cellsh reads the login from here and keeps it. It never comes into the cell.
+logins:
+  cluster:
+    kubeconfig: ~/.kube/config
+
+cells:
+  viewer:
+    purpose: Looks at the cluster
+    prompt: |
+      You look at a Kubernetes cluster with `kubectl`, and tell the person how it is. You can only read, so if something
+      has to be changed, say what and let the person do it. Say what you saw, and what you only believe.
+    files:
+      config: /.kube/config
+      agent.toml: /etc/agent.toml
+    rules: [common.rules, agent.rules, kubectl]

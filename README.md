@@ -6,11 +6,11 @@ in each cell from the beginning.
 | Program | What it is |
 |---|---|
 | the [programs of cellsh](https://github.com/styrops/cellsh/blob/main/docs/REFERENCE.md#what-works) | `ls`, `grep`, `rg`, `vim`, `wget`, `systemctl`, `cell` and others |
-| [`nucleus`](https://github.com/styrops/nucleus) | an agent that works in the cell |
+| [`agent`](https://github.com/styrops/agent) | an agent that works in the cell |
 | [`kubectl`](https://github.com/styrops/kubectl) | looks at a Kubernetes cluster, and changes nothing |
 | [`python`](https://github.com/styrops/python) | Python with its standard library, and a module for requests to other cells |
 
-Being there gives a program no rights. nucleus reaches no model, kubectl no cluster and Python nothing outside of
+Being there gives a program no rights. The agent reaches no model, kubectl no cluster and Python nothing outside of
 its cell until you write a rule for it.
 
 ## Install
@@ -38,28 +38,46 @@ To let [services](https://github.com/styrops/cellsh/blob/main/docs/SERVICES.md),
 
 ## An agent
 
-    cellsh work -c nucleus
+    cellsh work -a
 
-The first time it writes an example of its settings and says what to do. `nucleus rules` in the cell prints the
-rules that let it reach the model. See [nucleus](https://github.com/styrops/nucleus#start).
+The first time it writes an example of its settings and says what to do. `agent rules` in the cell prints the
+rules that let it reach the model. See [agent](https://github.com/styrops/agent#start).
+
+Then you can also give it one task from outside:
+
+    cellsh work -a "Which programs are here, and what can you do with them?"
 
 ## Another cell like it
 
     cellsh new pump --like work
 
-The new cell has the settings of `work`, such as `/etc/nucleus.toml`, and its rules when you say yes to them. It
+The new cell has the settings of `work`, such as `/etc/agent.toml`, and its rules when you say yes to them. It
 has a memory of its own.
+
+## Examples
+
+The folder [`examples`](examples) has a README for each. Begin with `hello-python`, which needs no model:
+
+    cd examples/hello-python
+    cellsh up -d
+    cellsh hello-asker -c /hello.py
+    cellsh down
+
+And two short tutorials, with what to ask the agent:
+
+- [Services](tutorials/SERVICES.md): something that runs all the time
+- [Cron](tutorials/CRON.md): something that runs at certain times
 
 ## A whole network at once
 
 One file can describe several cells, and one command brings them up. There is an example with an agent, a heat pump
-and a sensor, where scripts stand for the machines. Write in `agent/nucleus.toml` and `agent/common.rules` where your
+and a sensor, where scripts stand for the machines. Write in `keeper/agent.toml` and `keeper/common.rules` where your
 model is, and then:
 
     cd examples/hall
     cellsh up -d
     cellsh ps
-    cellsh hall-agent -c 'nucleus "The hall is too cold. Make it 21 degrees, and tell me when it is."'
+    cellsh hall-keeper -a "The hall is too cold. Make it 21 degrees, and tell me when it is."
     cellsh down
 
 Without `-d`, `cellsh up` stays and shows what all of them do, until you press Ctrl-C.
@@ -78,14 +96,14 @@ In `examples/hall-multiagent`, three agents share the work, each with its own ri
 | `energy`  | knows what electricity costs             | the price and the pump, only to read |
 
 So whatever the agents say to each other, only `climate` can set the heat pump, and only from 15 to 23 degrees. Write
-in `shared/nucleus.toml` and `shared/common.rules` where your model is. All three use those files. Then:
+in `shared/agent.toml` and `shared/common.rules` where your model is. All three use those files. Then:
 
     cd examples/hall-multiagent
     cellsh up
 
 and in another terminal:
 
-    cellsh team-lead -c 'nucleus "It is cold in the hall. Make it comfortable, but do not waste money."'
+    cellsh team-lead -a "It is cold in the hall. Make it comfortable, but do not waste money."
 
 The first terminal shows how they ask each other, and what each of them does. `cellsh up --verbose` shows all that they
 say and think. What the part of each agent is, you write as its `prompt` in `cells.yaml`.
@@ -94,14 +112,14 @@ say and think. What the part of each agent is, you write as its `prompt` in `cel
 
 In `examples/hall-pid`, an agent develops a PID regulator in Python for a heat pump, tests it against a simulation, and
 leaves it running as a service. From then on the script works alone, without the agent and without a model. Write in
-`regulator/nucleus.toml` and `regulator/common.rules` where your model is. Then:
+`regulator/agent.toml` and `regulator/common.rules` where your model is. Then:
 
     cd examples/hall-pid
     cellsh up
 
 and in another terminal:
 
-    cellsh pid-regulator -c 'nucleus "Develop a PID regulator that keeps the hall at 21 degrees. Test and tune it, and then let it run as a service."'
+    cellsh pid-regulator -a "Develop a PID regulator that keeps the hall at 21 degrees. Test and tune it, and then let it run as a service."
 
 We tried it twice with a local model. It took 7 minutes, and the second time more than 9, since its first regulator made
 the temperature swing and it had to tune again. Look at what it made, and stop it:
@@ -118,6 +136,8 @@ the temperature swing and it had to tune again. Look at what it made, and stop i
 Hall and pump are simulated here. A real machine also needs its own safety functions, which work without cellsh.
 
 ## A cluster
+
+`examples/hello-kubectl` does this with one file. For a cell that you have already:
 
 1. Give your login to cellsh. It never comes into a cell. See [kubectl](https://github.com/styrops/kubectl#start).
 2. Say in `common.rules` of the cell which cluster it is, with `site cluster` and `login cluster`, and run
@@ -138,17 +158,17 @@ Hall and pump are simulated here. A real machine also needs its own safety funct
 The last line gives a cell the new programs. Do it for each. Sessions and services that run go on with the old
 ones until they end.
 
-A cell where nucleus or kubectl was installed as a package has to lose that first. cellsh says so, and which
-commands to use. Your files, rules and the memory of nucleus stay.
+A cell where the agent or kubectl was installed as a package has to lose that first. cellsh says so, and which
+commands to use. Your files, rules and the memory of the agent stay.
 
 ## Smaller ones
 
     make install PROGRAMS=              # only cellsh
-    make install PROGRAMS=nucleus       # without kubectl and python
+    make install PROGRAMS=agent         # without kubectl and python
 
 ## For those who work on it
 
-The folders `cellsh`, `nucleus`, `kubectl` and `python` are git submodules, so each version of this repository means exact
+The folders `cellsh`, `agent`, `kubectl` and `python` are git submodules, so each version of this repository means exact
 versions of those. `VERSION` is the version of all together.
 
     make versions     # which ones they are

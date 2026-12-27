@@ -1,4 +1,4 @@
-accept GET agent /temperature
+accept GET keeper /temperature
   reply
     celsius number
   valid for 1 minute

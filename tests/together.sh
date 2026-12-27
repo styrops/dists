@@ -6,7 +6,7 @@ set -eu
 
 folder=$(mktemp -d)
 cp "$1" "$folder/cellsh"
-cp -r "$(dirname "$0")/../examples/hall-pid" "$folder/pid"
+cp -r "$(dirname "$0")/../examples" "$folder/examples"
 mkdir -m 700 "$folder/run"
 export XDG_DATA_HOME="$folder/data" XDG_CONFIG_HOME="$folder/config" XDG_RUNTIME_DIR="$folder/run"
 cellsh() { "$folder/cellsh" "$@" < /dev/null; }
@@ -34,7 +34,7 @@ for program in ls cell systemctl $PROGRAMS; do
 done
 for program in $PROGRAMS; do
     case $program in
-        nucleus) shows "usage: nucleus" cellsh work -c "nucleus help" ;;
+        agent) shows "usage: agent" cellsh work -c "agent help" ;;
         kubectl)
             shows "Client Version" cellsh work -c "kubectl version --client"
             shows "do not fit here yet" cellsh rules add work kubectl
@@ -50,26 +50,24 @@ shows "it runs" cellsh work -c "systemctl start a; systemctl is-active a && echo
 shows "The services are off" cellsh stop work
 shows "has the programs of" cellsh upgrade work
 case " $PROGRAMS " in
-    *" nucleus "*)
-        cp -r "$(dirname "$0")/../examples/hall" "$folder/hall"
-        cp -r "$(dirname "$0")/../examples/hall-multiagent" "$folder/team"
-        cd "$folder/hall"
+    *" agent "*)
+        cd "$folder/examples/hall"
         shows "All cells are up" cellsh up -d --yes
         shows "Everything is as it should be" cellsh up -d
         # The hall becomes warmer, so the three cells reach each other.
-        shows "true" cellsh hall-agent -c 'for i in {1..20}; do
+        shows "true" cellsh hall-keeper -c 'for i in {1..20}; do
             case $(wget -qO- cell://sensor/temperature) in *18*) echo true; break;; esac; sleep 1; done'
         shows "hall-pump is down" cellsh down
         # Its agents need a model to say anything, but all of them can wait for messages.
-        cd "$folder/team"
+        cd "$folder/examples/hall-multiagent"
         shows "All cells are up" cellsh up -d --yes
-        shows "nucleus  active" cellsh ps
+        shows "agent  active" cellsh ps
         shows "is down" cellsh down
         ;;
 esac
 case " $PROGRAMS " in
-    *" nucleus "*" python "*)
-        cd "$folder/pid"
+    *" agent "*" python "*)
+        cd "$folder/examples/hall-pid"
         shows "All cells are up" cellsh up -d --yes
         # The pump gives what a script asks for, and the hall is measured.
         shows "it works" cellsh pid-regulator -c 'python -c "
@@ -84,6 +82,25 @@ for _ in range(60):
         pass
     time.sleep(1)"'
         shows "is down" cellsh down
+        ;;
+esac
+case " $PROGRAMS " in
+    *" python "*)
+        cd "$folder/examples/hello-python"
+        shows "All cells are up" cellsh up -d --yes
+        shows "Hello from another cell!" cellsh hello-asker -c 'for i in {1..20}; do /hello.py && break; sleep 1; done'
+        shows "PermissionError" cellsh hello-asker -c 'python -c "import cellsh; cellsh.get(\"https://example.com/\")"'
+        shows "is down" cellsh down
+        ;;
+esac
+case " $PROGRAMS " in
+    *" kubectl "*)
+        # Only looks at the files, with a login that is made up. Nothing is asked of any cluster.
+        cd "$folder/examples/hello-kubectl"
+        mkdir -p "$folder/home/.kube"
+        sed 's/^    cluster: main/&\n    user: me/' viewer/config > "$folder/home/.kube/config"
+        printf 'users:\n- name: me\n  user:\n    token: made-up\n' >> "$folder/home/.kube/config"
+        HOME="$folder/home" shows "https://192.0.2.1:6443" cellsh up --check
         ;;
 esac
 echo "All programs work together."

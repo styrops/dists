@@ -1,4 +1,4 @@
-accept GET agent /status
+accept GET keeper /status
   reply
     setpoint number
   valid for 1 minute

@@ -1,0 +1,11 @@
+# Tells kubectl in the cell where the cluster is. Put no login here.
+clusters:
+- name: main
+  cluster:
+    server: https://192.0.2.1:6443
+contexts:
+- name: main
+  context:
+    cluster: main
+    namespace: default
+current-context: main

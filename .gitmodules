@@ -1,9 +1,9 @@
 [submodule "cellsh"]
 	path = cellsh
 	url = ../cellsh.git
-[submodule "nucleus"]
-	path = nucleus
-	url = ../nucleus.git
+[submodule "agent"]
+	path = agent
+	url = ../agent.git
 [submodule "kubectl"]
 	path = kubectl
 	url = ../kubectl.git

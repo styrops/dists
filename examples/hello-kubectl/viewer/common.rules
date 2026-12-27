@@ -1,0 +1,10 @@
+# The same address as in your own kubeconfig. Leave out `local` if it is public.
+site cluster https://192.0.2.1:6443
+  local
+  login cluster
+
+never POST or PUT or PATCH or DELETE cluster /*
+
+# What the agent reads in the cluster is sent to this model.
+site model http://127.0.0.1:8000
+  local

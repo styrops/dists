@@ -1,0 +1,4 @@
+allow GET cell://world/greeting
+  reply
+    text text up to 100
+    times whole number at least 1

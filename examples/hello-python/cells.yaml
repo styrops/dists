@@ -1,0 +1,27 @@
+# Hello world in Python: one cell says something, and another asks for it.
+#
+#   asker -> world
+#
+# There is an agent in `asker` too. It needs a model: say in asker/agent.toml and
+# asker/common.rules where yours is. The scripts work without it.
+
+network: hello
+
+cells:
+  asker:
+    purpose: Asks the world for its greeting
+    prompt: |
+      The cell `world` has a greeting. In Python, `cellsh.get("cell://world/greeting")` gives its text, and how many
+      times it was said. The script /hello.py shows how.
+    files:
+      hello.py: /hello.py
+      agent.toml: /etc/agent.toml
+    rules: [common.rules, agent.rules, python.rules]
+
+  world:
+    purpose: Gives a /greeting
+    files:
+      world.py: /world.py
+      world.service: /etc/systemd/system/world.service
+    rules: [python.rules]
+    services: [world]

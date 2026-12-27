@@ -1,0 +1,9 @@
+[Unit]
+Description=Says hello
+
+[Service]
+ExecStart=/world.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
