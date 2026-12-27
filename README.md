@@ -86,7 +86,8 @@ and in another terminal:
 
     cellsh team-lead -c 'nucleus "It is cold in the hall. Make it comfortable, but do not waste money."'
 
-The first terminal shows how they ask each other, and what each of them does.
+The first terminal shows how they ask each other, and what each of them does. `cellsh up --verbose` shows all that they
+say and think. What the part of each agent is, you write as its `prompt` in `cells.yaml`.
 
 ## A cluster
 

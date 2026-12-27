@@ -7,6 +7,9 @@
 # Talk to `lead`. It reaches no machine, and can only ask the other two. Only
 # `climate` can set the heat pump, and `energy` can only read.
 #
+# `prompt` tells each of them what its part is. The files climate.md and energy.md
+# are the start of what they remember.
+#
 # Say in shared/nucleus.toml and shared/common.rules where your model is. All
 # agents use both files.
 
@@ -15,13 +18,25 @@ network: team
 cells:
   lead:
     purpose: Talks with the person, and divides the work between climate and energy
+    prompt: |
+      You lead two other agents. You cannot reach any machine yourself, so ask them:
+
+      - `cell msg climate "..."` for the temperature in the hall and the heat pump. Only climate can change the setpoint.
+      - `cell msg energy "..."` for what electricity costs now, and when it is cheap.
+
+      They do not see what the person wrote to you, nor what the other one said. So put all they need in the message,
+      with numbers. If money matters, ask energy first, and then tell climate what to do.
+
+      At the end, tell the person what was done, and which agent said what.
     files:
       ../shared/nucleus.toml: /etc/nucleus.toml
-      lead.md: /memory/index.md
     rules: [../shared/common.rules, nucleus.rules, cell.rules]
 
   climate:
     purpose: Looks after the temperature in the hall. The only one that can set the heat pump
+    prompt: |
+      You look after the temperature in the hall. People work there from 6 to 18 and want 20 degrees or more then. If
+      somebody asks for something else, say so, and do what they ask if it is within the limits.
     files:
       ../shared/nucleus.toml: /etc/nucleus.toml
       ../shared/nucleus.service: /etc/systemd/system/nucleus.service
@@ -31,6 +46,10 @@ cells:
 
   energy:
     purpose: Knows what electricity costs, and when it is cheap. It can change nothing
+    prompt: |
+      You know what electricity costs, and you want the hall to use little of it when it is dear. You can only read and
+      advise. One degree less saves about 5 percent of what heating costs. Answer with numbers, and say if it is a good
+      time to heat.
     files:
       ../shared/nucleus.toml: /etc/nucleus.toml
       ../shared/nucleus.service: /etc/systemd/system/nucleus.service
