@@ -49,6 +49,21 @@ rules that let it reach the model. See [nucleus](https://github.com/styrops/nucl
 The new cell has the settings of `work`, such as `/etc/nucleus.toml`, and its rules when you say yes to them. It
 has a memory of its own.
 
+## A whole network at once
+
+One file can describe several cells, and one command brings them up. There is an example with an agent, a heat pump
+and a sensor, where scripts stand for the machines. Write in `agent/nucleus.toml` and `agent/common.rules` where your
+model is, and then:
+
+    cd examples/hall
+    cellsh up
+    cellsh ps
+    cellsh hall-agent -c 'nucleus "The hall is too cold. Make it 21 degrees, and tell me when it is."'
+    cellsh down
+
+The file can also say where your kubeconfig is, so a cell can look at a cluster without seeing the login. See
+[Many cells from one file](https://github.com/styrops/cellsh/blob/main/docs/UP.md).
+
 ## A cluster
 
 1. Give your login to cellsh. It never comes into a cell. See [kubectl](https://github.com/styrops/kubectl#start).

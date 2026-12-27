@@ -1,0 +1,9 @@
+[Unit]
+Description=The temperature in the hall
+
+[Service]
+ExecStart=/sensor.sh
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

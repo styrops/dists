@@ -6,10 +6,12 @@ set -eu
 
 folder=$(mktemp -d)
 cp "$1" "$folder/cellsh"
-export XDG_DATA_HOME="$folder/data" XDG_CONFIG_HOME="$folder/config" XDG_RUNTIME_DIR="$folder"
+mkdir -m 700 "$folder/run"
+export XDG_DATA_HOME="$folder/data" XDG_CONFIG_HOME="$folder/config" XDG_RUNTIME_DIR="$folder/run"
 cellsh() { "$folder/cellsh" "$@" < /dev/null; }
 end() {
     cellsh stop work > "$folder/log" 2>&1 || true
+    cellsh network stop > "$folder/log" 2>&1 || true
     rm -rf "$folder"
 }
 trap end EXIT
@@ -45,4 +47,16 @@ shows "" cellsh work -c "mkdir -p /etc/systemd/system; printf '[Service]\nExecSt
 shows "it runs" cellsh work -c "systemctl start a; systemctl is-active a && echo it runs"
 shows "The services are off" cellsh stop work
 shows "has the programs of" cellsh upgrade work
+case " $PROGRAMS " in
+    *" nucleus "*)
+        cp -r "$(dirname "$0")/../examples/hall" "$folder/hall"
+        cd "$folder/hall"
+        shows "All cells are up" cellsh up --yes
+        shows "Everything is as it should be" cellsh up
+        # The hall becomes warmer, so the three cells reach each other.
+        shows "true" cellsh hall-agent -c 'for i in {1..20}; do
+            case $(wget -qO- cell://sensor/temperature) in *18*) echo true; break;; esac; sleep 1; done'
+        shows "hall-pump is down" cellsh down
+        ;;
+esac
 echo "All programs work together."

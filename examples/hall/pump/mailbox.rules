@@ -1,0 +1,9 @@
+accept GET agent /status
+  reply
+    setpoint number
+  valid for 1 minute
+
+accept GET sensor /status
+  reply
+    setpoint number
+  valid for 1 minute

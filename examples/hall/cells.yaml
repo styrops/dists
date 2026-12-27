@@ -1,0 +1,32 @@
+# A hall with a heat pump, a sensor and an agent that looks after both.
+# `cellsh up` in this folder makes it, and `cellsh down` ends it.
+#
+# Each cell has a folder with its name here. What is in the lists below is in
+# that folder.
+
+network: hall
+
+cells:
+  agent:
+    purpose: Looks after the hall, and keeps it warm at the lowest cost
+    files:
+      nucleus.toml: /etc/nucleus.toml
+      hall.md: /memory/index.md
+    rules: [common.rules, nucleus.rules, wget.rules]
+
+  pump:
+    purpose: Runs the heat pump. It gives /status and takes a new /setpoint
+    files:
+      pump.sh: /pump.sh
+      setpoint.sh: /setpoint.sh
+      pump.service: /etc/systemd/system/pump.service
+    rules: [common.rules, mailbox.rules]
+    services: [pump]
+
+  sensor:
+    purpose: Measures the temperature in the hall. It gives /temperature
+    files:
+      sensor.sh: /sensor.sh
+      sensor.service: /etc/systemd/system/sensor.service
+    rules: [mailbox.rules, wget.rules]
+    services: [sensor]

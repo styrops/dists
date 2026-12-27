@@ -1,0 +1,8 @@
+# Where the model is. The same address is in common.rules.
+model = "local"
+
+[models.local]
+engine = "vllm"
+url = "http://127.0.0.1:8000/v1"
+model = "name-of-the-model"
+context = 32768

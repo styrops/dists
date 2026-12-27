@@ -1,0 +1,3 @@
+allow GET cell://pump/status
+  reply
+    setpoint number

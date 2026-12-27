@@ -1,0 +1,4 @@
+accept GET agent /temperature
+  reply
+    celsius number
+  valid for 1 minute

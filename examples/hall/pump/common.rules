@@ -1,0 +1,7 @@
+accept PUT agent /setpoint
+  at most 5 per hour
+  body
+    celsius whole number 15 to 23
+  reply
+    ok yes
+  run /setpoint.sh "$1"
