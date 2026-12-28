@@ -24,7 +24,7 @@ compiler. The first build takes some minutes, and 2.5 GB of disk.
     make install
 
 This puts one file in `~/.local/bin`, which has to be on your path. `make install PREFIX=/usr/local` takes another
-place. The folder is not needed afterwards.
+place. The folder is not needed afterwards. On a Mac, see [below](#on-a-mac) first.
 
     cellsh new work
     cellsh work
@@ -35,6 +35,28 @@ To let [services](https://github.com/styrops/cellsh/blob/main/docs/SERVICES.md),
 
     make start
     loginctl enable-linger      # only on Linux
+
+### On a Mac
+
+It was tried on macOS 27 with Apple silicon.
+
+1. Get the compiler, `git`, `make` and the rest from Apple:
+
+       xcode-select --install
+
+2. Install Rust from [rustup.rs](https://rustup.rs). The one of Homebrew cannot build WebAssembly programs. If you have
+   both, `which cargo` should show the one in `~/.cargo/bin`.
+3. Install as above, and put `~/.local/bin` on your path. In zsh, which is the usual shell of a Mac:
+
+       echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+
+   and open a new terminal.
+4. **If your model or machine is on another computer in your network**, macOS has to allow it. It may ask the first time.
+   Otherwise, turn on your terminal, and `cellsh` if it is there, in System Settings > Privacy & Security > Local
+   Network, and open the terminal again. Without it, the agent says `no answer from the engine`, and `cellsh log work`
+   says `No route to host`, although `curl` reaches it.
+
+`make start` writes two files for launchd in `~/Library/LaunchAgents`, which count from your next login on.
 
 ## An agent
 
@@ -185,6 +207,6 @@ To add a program, make its repository a submodule. It needs `make build`, which 
 ## Not built yet
 
 - files to download, so that nobody has to build it
-- a build for ARM, such as for a Raspberry Pi
+- a build for a Raspberry Pi that was tried on one
 
 MIT license.
