@@ -4,7 +4,8 @@
 set -eu
 [ $# -eq 1 ] || { sed -n 's/^# usage/usage/p' "$0" >&2; exit 2; }
 
-folder=$(mktemp -d)
+# Short, since macOS wants less than 104 characters in the name of a socket.
+folder=$(mktemp -d /tmp/cellsh.XXXXXX)
 cp "$1" "$folder/cellsh"
 cp -r "$(dirname "$0")/../examples" "$folder/examples"
 mkdir -m 700 "$folder/run"

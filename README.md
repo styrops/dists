@@ -15,7 +15,7 @@ its cell until you write a rule for it.
 
 ## Install
 
-You need Linux, Rust 1.98 or later from [rustup.rs](https://rustup.rs), `git`, `curl`, `make`, `patch` and a C
+You need Linux or macOS, Rust 1.98 or later from [rustup.rs](https://rustup.rs), `git`, `curl`, `make`, `patch` and a C
 compiler. The first build takes some minutes, and 2.5 GB of disk.
 
     rustup target add wasm32-wasip1
@@ -34,7 +34,7 @@ To let [services](https://github.com/styrops/cellsh/blob/main/docs/SERVICES.md),
 [networks](https://github.com/styrops/cellsh/blob/main/docs/NETWORKS.md) start with the computer, run this once:
 
     make start
-    loginctl enable-linger
+    loginctl enable-linger      # only on Linux
 
 ## An agent
 

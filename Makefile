@@ -45,7 +45,7 @@ cellsh/Makefile:
 install: build
 	mkdir -p "$(PREFIX)/bin"
 	cp build/cellsh "$(PREFIX)/bin/.cellsh-new"
-	mv -fT "$(PREFIX)/bin/.cellsh-new" "$(PREFIX)/bin/cellsh"
+	mv -f "$(PREFIX)/bin/.cellsh-new" "$(PREFIX)/bin/cellsh"
 	"$(PREFIX)/bin/cellsh" --compile "$(DATA)/cellsh/compiled"
 	@echo
 	@echo "Installed $(PREFIX)/bin/cellsh"
@@ -54,6 +54,15 @@ install: build
 	@echo "Let services and schedules start with the computer:  make start"
 
 # From the next start of the computer on. What runs now is left alone.
+ifeq ($(shell uname),Darwin)
+AGENTS = $(HOME)/Library/LaunchAgents
+start:
+	mkdir -p "$(AGENTS)"
+	"$(PREFIX)/bin/cellsh" cron service > "$(AGENTS)/com.github.styrops.cellsh.cron.plist"
+	"$(PREFIX)/bin/cellsh" network service > "$(AGENTS)/com.github.styrops.cellsh.network.plist"
+	@echo
+	@echo "They start the next time that you log in."
+else
 start:
 	mkdir -p "$(CONFIG)/systemd/user"
 	"$(PREFIX)/bin/cellsh" cron service > "$(CONFIG)/systemd/user/cellsh.service"
@@ -62,6 +71,7 @@ start:
 	systemctl --user enable cellsh cellsh-network
 	@echo
 	@echo "So that it also starts when you are not logged in:  loginctl enable-linger"
+endif
 
 # The cells stay.
 uninstall:
