@@ -52,9 +52,12 @@ It was tried on macOS 27 with Apple silicon.
 
    and open a new terminal.
 4. **If your model or machine is on another computer in your network**, macOS has to allow it. It may ask the first time.
-   Otherwise, turn on your terminal, and `cellsh` if it is there, in System Settings > Privacy & Security > Local
-   Network, and open the terminal again. Without it, the agent says `no answer from the engine`, and `cellsh log work`
-   says `No route to host`, although `curl` reaches it.
+   Otherwise, turn on your terminal in System Settings > Privacy & Security > Local Network, and open it again. Without
+   it, the agent says `no answer from the engine`, and `cellsh log work` says `No route to host`, although `curl`
+   reaches it.
+
+   **In tmux** macOS may refuse this without asking, and show nothing to turn on. Then use a window without tmux. Cells
+   that were started in tmux stay blocked, so end them with `cellsh down` and start them again there.
 
 `make start` writes two files for launchd in `~/Library/LaunchAgents`, which count from your next login on.
 
